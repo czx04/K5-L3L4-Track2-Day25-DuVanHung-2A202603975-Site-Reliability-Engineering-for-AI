@@ -37,11 +37,18 @@ Mình chọn bỏ lượt retry cùng model khi gặp 429. Kết quả là ít r
 
 ## Phần C: Công bằng giữa tenant và load shedding
 
-**C1.** Cách chọn `tenant_rate_per_s`, `tenant_burst`: _(điền)_
+**C1.** `main-large` có 6 slot. Một request sinh 32 token giữ slot khoảng 0,37 giây, gồm khoảng 120 ms đến token đầu tiên và 31 × 8 ms cho phần còn lại. Công suất ước tính là 6 / 0,37, khoảng 16 request/giây. Chia cho ba tenant thì mỗi tenant có khoảng 5,4 request/giây, nên mình đặt mức nạp là 5,5. Bucket đầy chứa 8 token, đủ để nhận một đợt 8 request đến cùng lúc. Một bucket cạn mất gần 1,5 giây để đầy lại nếu không có request mới. Mỗi request dùng một token. Khi hết token, gateway trả 429.
 
-**C2.** 503 sớm so với xếp hàng, số `shop`/`noisy` trước và sau: _(điền)_
+**C2.** Mình đặt ngưỡng 12 request đang xử lý, tương đương 6 request giữ slot và khoảng một lượt nữa đang chờ khi model chính bận. Khi chạm ngưỡng, gateway trả 503 ngay để request mới khỏi làm hàng đợi dài thêm. Bảng ghi số request thành công và có TTFT không quá 800 ms, kèm p95 TTFT của các request thành công. Số đo lấy từ `results/before/fairness.json` và `results/fairness.json`.
 
-**C3.** Token bucket khi có nhiều replica và bản production: _(điền)_
+| Tenant | Trong ngưỡng trước → sau | p95 TTFT trước → sau |
+|---|---:|---:|
+| `shop` | 4/36 (11,11%) → 36/36 (100%) | 12.612,2 ms → 398,8 ms |
+| `noisy` | 17/305 (5,57%) → 61/305 (20%) | 13.148,4 ms → 371,2 ms |
+
+Sau khi bật giới hạn, `noisy` nhận 243 phản hồi 429 do hết token và một phản hồi 503 do chạm ngưỡng tải. Nhờ hàng đợi ngắn hơn, chính `noisy` cũng có thêm request hoàn thành trong ngưỡng.
+
+**C3.** Nếu ba replica giữ bucket riêng trong bộ nhớ, một tenant đi qua cả ba có thể dùng tới 16,5 request/giây và gửi dồn 24 request. Khi triển khai thật, các replica có thể dùng chung bucket theo tenant trong Redis. Lua thực hiện nạp, kiểm tra và trừ token trong cùng một thao tác nguyên tử, nên hai replica không thể tiêu cùng một phần hạn mức. Hạn mức nên tính theo token đầu vào và đầu ra vì request dài tốn tài nguyên hơn. Gateway có thể tính token đầu vào, tạm giữ phần dành cho đầu ra rồi điều chỉnh theo số token thực tế sau khi stream kết thúc.
 
 ## Phần D: Capacity, đầu gối, Little's law
 
@@ -62,3 +69,5 @@ Mình chọn bỏ lượt retry cùng model khi gặp 429. Kết quả là ít r
 ## Ghi chú dùng AI
 
 Ở CP2, mình dùng Codex để chỉnh policy, chạy các lượt đo và dùng `viet-humanize` để sửa câu chữ trong mục B. Số liệu trong bảng được đối chiếu với từng tệp JSON do lab sinh. Các mốc đóng, mở và thăm dò của circuit breaker được kiểm tra bằng đồng hồ mô phỏng.
+
+Ở CP3, mình dùng Codex để chỉnh policy và đo fairness trước/sau, rồi dùng `viet-humanize` để biên tập mục C. Số trong bảng được đối chiếu với kết quả fairness và log request. Token bucket được kiểm tra khi nhiều request đến cùng lúc và khi token được nạp lại.
