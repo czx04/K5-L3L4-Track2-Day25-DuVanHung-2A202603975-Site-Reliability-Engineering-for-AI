@@ -3,14 +3,14 @@
     "ttft_p95_ms": 800.0,
     "availability": 0.99
   },
-  "first_step_below_slo_rps": 16,
-  "max_goodput_rps": 15.17,
+  "first_step_below_slo_rps": 12,
+  "max_goodput_rps": 15.5,
   "meta": {
     "scenario": "ramp",
     "seed": 25,
-    "policy_sha256": "966bceb8a3a6765d4c4d8a4435a08488bce0152e882479b1707b4cc5a904d868",
+    "policy_sha256": "a0ddb6be16d6b44a1b754ef236089ceff94c971b4cecade581d8da541dd871fc",
     "python": "3.12.6",
     "machine": "arm64",
-    "finished_at": "2026-12-11T15:58:14+0700"
+    "finished_at": "2026-12-11T16:06:32+0700"
   }
 }

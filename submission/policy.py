@@ -23,7 +23,7 @@ CONFIG = {
     "max_attempts": 2,               # initial call and at most one retry per model
     "request_timeout_s": 10.0,       # per provider call
     "max_inflight": 12,              # six active decodes plus one wave waiting
-    "tenant_rate_per_s": 5.5,        # refill per tenant, requests/s
+    "tenant_rate_per_s": 7.0,        # refill per tenant, requests/s
     "tenant_burst": 8,               # short burst allowance per tenant
     "breaker_failure_threshold": 5,  # consecutive failures that open the breaker (B)
     "breaker_reset_s": 2.0,          # how long the breaker stays open (B)

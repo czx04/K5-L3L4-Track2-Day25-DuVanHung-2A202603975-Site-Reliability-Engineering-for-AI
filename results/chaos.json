@@ -6,24 +6,25 @@
   "scenarios": {
     "errors": {
       "requests": 69,
-      "success_rate": 1.0,
-      "good_rate": 1.0,
+      "success_rate": 0.9855,
+      "good_rate": 0.9855,
       "ttft_ms": {
-        "p50": 131.9,
-        "p95": 176.9,
-        "p99": 291.2
+        "p50": 136.7,
+        "p95": 250.2,
+        "p99": 364.8
       },
       "tpot_ms": {
-        "p50": 9.76,
-        "p95": 10.0
+        "p50": 9.68,
+        "p95": 10.34
       },
       "status_codes": {
-        "200": 69
+        "200": 68,
+        "503": 1
       },
-      "fallback_share": 0.0725,
-      "mean_attempts": 1.29,
-      "provider_calls": 89,
-      "amplification": 1.29,
+      "fallback_share": 0.0588,
+      "mean_attempts": 1.319,
+      "provider_calls": 91,
+      "amplification": 1.319,
       "description": "provider answers 503 to 20% of calls"
     },
     "outage": {
@@ -31,13 +32,13 @@
       "success_rate": 1.0,
       "good_rate": 1.0,
       "ttft_ms": {
-        "p50": 53.9,
-        "p95": 105.5,
-        "p99": 121.8
+        "p50": 54.3,
+        "p95": 106.6,
+        "p99": 122.9
       },
       "tpot_ms": {
-        "p50": 4.99,
-        "p95": 5.73
+        "p50": 5.01,
+        "p95": 5.21
       },
       "status_codes": {
         "200": 69
@@ -54,30 +55,30 @@
       "good_rate": 0.8519,
       "ttft_ms": {
         "p50": 120.8,
-        "p95": 225.5,
-        "p99": 325.4
+        "p95": 158.9,
+        "p99": 219.2
       },
       "tpot_ms": {
-        "p50": 9.76,
-        "p95": 9.96
+        "p50": 9.71,
+        "p95": 9.99
       },
       "status_codes": {
         "200": 69,
         "429": 12
       },
       "fallback_share": 0.0,
-      "mean_attempts": 1.074,
-      "provider_calls": 87,
-      "amplification": 1.074,
+      "mean_attempts": 0.926,
+      "provider_calls": 75,
+      "amplification": 0.926,
       "description": "provider ITPM cut to 15k per key (429 + retry-after)"
     }
   },
   "meta": {
     "scenario": "chaos",
     "seed": 25,
-    "policy_sha256": "beda2b1db102d6835c15a19e098140e7f50b5bdc0e58692724420d69325ab9a5",
+    "policy_sha256": "a0ddb6be16d6b44a1b754ef236089ceff94c971b4cecade581d8da541dd871fc",
     "python": "3.12.6",
     "machine": "arm64",
-    "finished_at": "2026-12-11T14:58:39+0700"
+    "finished_at": "2026-12-11T16:05:33+0700"
   }
 }
