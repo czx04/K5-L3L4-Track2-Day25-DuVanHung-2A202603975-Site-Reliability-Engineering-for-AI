@@ -52,11 +52,25 @@ Sau khi bật giới hạn, `noisy` nhận 243 phản hồi 429 do hết token v
 
 ## Phần D: Capacity, đầu gối, Little's law
 
-**D1.** Đầu gối trước và sau, goodput theo offered: _(điền)_
+**D1.** Lab đánh dấu đầu gối ở bậc đầu tiên có dưới 99% request vừa thành công vừa nhận token đầu trong 800 ms. Cả hai policy đều chạm mốc này ở **16 req/s**. Ở bậc đó, tỷ lệ request trong ngưỡng tăng từ **38,10% lên 86,67%** sau khi bật giới hạn tải.
 
-**D2.** Kiểm Little's law: _(điền)_
+| Tải đặt (req/s) | Goodput bản gốc (req/s) | Goodput policy hiện tại (req/s) |
+|---:|---:|---:|
+| 4 | 3,50 | 3,50 |
+| 8 | 6,33 | 6,33 |
+| 12 | 11,83 | 11,83 |
+| 16 | 6,67 | 15,17 |
+| 20 | 4,00 | 15,17 |
+| 24 | 4,17 | 15,00 |
+| 28 | 3,17 | 14,83 |
 
-**D3.** Số replica cho 60 req/s và giả định: _(điền)_
+Ở bậc 28 req/s, p95 TTFT giảm từ 6.230,6 ms xuống 560,3 ms. Policy hiện tại giữ được 14,83 / 15,17 ≈ **97,8% goodput đỉnh**, vượt mốc 80% của CP4. Lúc quá tải, 50,28% request vẫn thành công trong ngưỡng. Số đo trước và sau lấy từ `results/before/ramp.csv` và `results/ramp.csv`.
+
+**D2.** Dùng Little’s law `L = λW` cho các request đang giữ slot. Với 6 slot và thời gian giữ slot danh nghĩa khoảng 0,368 giây (120 ms đến token đầu tiên, rồi 31 × 8 ms), thông lượng lý thuyết khoảng 16,3 req/s. Ở tải nhẹ, 137 request trong log baseline có `total_ms` trung bình 448,5 ms. Lấy thời gian đó làm xấp xỉ cho `W` thì được 6 / 0,4485 ≈ 13,4 req/s. Số đo này tính cả thời gian đi qua gateway và có thể lẫn thời gian chờ (`results/baseline.requests.jsonl`).
+
+Goodput cao nhất của policy hiện tại là 15,17 req/s, nằm giữa hai ước tính. Lab đếm request tốt của cả bậc, kể cả request hoàn thành sau khi ngừng gửi tải, rồi chia cho 6 giây phát tải. Vì vậy, con số đó có thể cao hơn thông lượng duy trì lâu dài.
+
+**D3.** Bậc 12 req/s là bậc cao nhất còn đạt ngưỡng 99% trong lượt ramp của policy hiện tại. Nếu mỗi gateway đi cùng một provider, chia 60 cho mức tải danh nghĩa 12 thì ra 5 cặp. Tính theo goodput đo được ở bậc đó, 60 / 11,83 ≈ 5,07 nên mình chọn **6 gateway và 6 provider**. Khi chia tải đều, mỗi cặp nhận khoảng 10 req/s. Ước tính này giả định workload và độ dài phản hồi giống lượt đo. Ramp chỉ chạy 6 giây mỗi bậc nên cần đo lâu hơn để xác nhận SLO.
 
 ## Phần E: Cảnh báo, runbook, postmortem
 
@@ -71,3 +85,5 @@ Sau khi bật giới hạn, `noisy` nhận 243 phản hồi 429 do hết token v
 Ở CP2, mình dùng Codex để chỉnh policy, chạy các lượt đo và dùng `viet-humanize` để sửa câu chữ trong mục B. Số liệu trong bảng được đối chiếu với từng tệp JSON do lab sinh. Các mốc đóng, mở và thăm dò của circuit breaker được kiểm tra bằng đồng hồ mô phỏng.
 
 Ở CP3, mình dùng Codex để chỉnh policy và đo fairness trước/sau, rồi dùng `viet-humanize` để biên tập mục C. Số trong bảng được đối chiếu với kết quả fairness và log request. Token bucket được kiểm tra khi nhiều request đến cùng lúc và khi token được nạp lại.
+
+Ở CP4, mình dùng Codex để chạy ramp và tính lại các số trong mục D, rồi dùng `viet-humanize` để biên tập. Bảng được đối chiếu với CSV và thời gian phục vụ được tính từ log baseline.
